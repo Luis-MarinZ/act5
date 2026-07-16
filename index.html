@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<!-- ===================================================================
+     ACTIVIDAD 5: Funcionalidad con JavaScript
+     Proyecto: CINEVAULT (versión ampliada)
+     Autores: CARLOS DANIEL ALVAREZ ZEA
+              ORIANA SOFIA RODRIGUEZ NORIEGA
+              LUIS EDUARDO MARIN ZABALA
+              JAN ANTONIO VELASQUEZ TABLERO
+
+     Versión ampliada de CineVault (Actividad 4). El HTML ahora es
+     más liviano porque JavaScript genera el contenido dinámico:
+     inicio de sesión, pestañas, buscador, favoritas, historial y
+     recomendaciones. Ver FUNCIONES.md para la explicación completa.
+
+     Archivos:  css/estilos.css  (estilos)
+                js/app.js        (toda la funcionalidad)
+                imagenes/        (pósters locales, funciona sin internet)
+==================================================================== -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineVault - Cine Clásico</title>
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+
+<body>
+
+  <!-- ============================================================
+       PANTALLA DE LOGIN (Función 1)
+       Se muestra al entrar. JavaScript la oculta cuando el
+       usuario inicia sesión o crea su cuenta.
+  ============================================================= -->
+  <div id="pantalla-login">
+    <div class="tarjeta-login">
+      <p class="estrellas-login">★ ★ ★</p>
+      <h1 class="logo-login">CineVault</h1>
+      <p class="eslogan-login">La bóveda del cine clásico</p>
+
+      <form id="formulario-login">
+        <label for="campo-usuario">Usuario</label>
+        <input type="text" id="campo-usuario" autocomplete="off"
+               placeholder="Tu nombre de cinéfilo" />
+
+        <label for="campo-clave">Contraseña</label>
+        <input type="password" id="campo-clave"
+               placeholder="Tu contraseña" />
+
+        <p id="mensaje-login" class="mensaje-error" hidden></p>
+
+        <div class="botones-login">
+          <button type="submit" class="boton-dorado">Entrar</button>
+          <button type="button" id="boton-registro" class="boton-fantasma">Crear cuenta</button>
+        </div>
+      </form>
+
+      <p class="aviso-demo">
+        Demo educativa: los datos se guardan solo en este navegador.
+        No uses una contraseña real.
+      </p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       APLICACIÓN (oculta hasta iniciar sesión)
+  ============================================================= -->
+  <div id="app" hidden>
+
+    <header>
+      <div class="barra-superior">
+        <div class="marca">
+          <span class="estrellas-mini">★ ★ ★</span>
+          <span class="logo">CineVault</span>
+        </div>
+        <div class="zona-usuario">
+          <span id="saludo"></span>
+          <button id="boton-salir" class="boton-fantasma">Salir</button>
+        </div>
+      </div>
+
+      <!-- NAV: pestañas (Función 2). JavaScript muestra la sección
+           elegida y oculta las demás, sin recargar la página. -->
+      <nav>
+        <button class="pestania activa" data-seccion="inicio">Inicio</button>
+        <button class="pestania" data-seccion="cartelera">Cartelera</button>
+        <button class="pestania" data-seccion="recomendadas">Recomendadas</button>
+        <button class="pestania" data-seccion="historial">Mi historial</button>
+        <button class="pestania" data-seccion="contacto">Contacto</button>
+      </nav>
+    </header>
+
+    <main>
+
+      <!-- ===== SECCIÓN: INICIO ===== -->
+      <section id="inicio" class="seccion">
+        <h2>Película de la semana</h2>
+        <!-- JavaScript elige la película según la semana del año
+             y la dibuja aquí -->
+        <div id="destacada"></div>
+
+        <h2>Tendencias · las mejor calificadas</h2>
+        <!-- JavaScript ordena el catálogo por calificación -->
+        <ol id="lista-tendencias" class="ranking"></ol>
+      </section>
+
+      <!-- ===== SECCIÓN: CARTELERA (Función 3) ===== -->
+      <section id="cartelera" class="seccion" hidden>
+        <h2>Cartelera · Colección Clásica</h2>
+
+        <div class="controles-busqueda">
+          <input type="search" id="campo-busqueda"
+                 placeholder="Buscar por título..." autocomplete="off" />
+          <div id="chips-generos" class="chips"></div>
+        </div>
+
+        <p id="sin-resultados" class="mensaje-vacio" hidden>
+          No encontramos películas con ese filtro. Prueba otra búsqueda.
+        </p>
+        <div id="grilla-cartelera" class="grilla"></div>
+      </section>
+
+      <!-- ===== SECCIÓN: RECOMENDADAS (Función 5) ===== -->
+      <section id="recomendadas" class="seccion" hidden>
+        <h2>Recomendadas para ti</h2>
+        <p id="texto-recomendadas" class="texto-suave"></p>
+        <div id="grilla-recomendadas" class="grilla"></div>
+      </section>
+
+      <!-- ===== SECCIÓN: MI HISTORIAL (Función 4) ===== -->
+      <section id="historial" class="seccion" hidden>
+        <h2>Mi perfil de cinéfilo</h2>
+        <table id="tabla-perfil">
+          <thead>
+            <tr><th>Dato</th><th>Valor</th></tr>
+          </thead>
+          <tbody><!-- filas generadas por JavaScript --></tbody>
+        </table>
+
+        <h2>Mis favoritas</h2>
+        <p id="sin-favoritas" class="mensaje-vacio">
+          Aún no tienes favoritas. Marca la estrella ★ en cualquier película.
+        </p>
+        <ul id="lista-favoritas" class="lista-peliculas"></ul>
+
+        <h2>Historial de vistas</h2>
+        <p id="sin-historial" class="mensaje-vacio">
+          Aún no has marcado películas como vistas.
+        </p>
+        <ul id="lista-historial" class="lista-peliculas"></ul>
+        <button id="boton-vaciar" class="boton-fantasma" hidden>Vaciar historial</button>
+      </section>
+
+      <!-- ===== SECCIÓN: CONTACTO ===== -->
+      <section id="contacto" class="seccion" hidden>
+        <h2>Contacto</h2>
+        <p>¿Quieres recomendar una película para la bóveda? Escríbenos:</p>
+
+        <form id="formulario-contacto">
+          <p>
+            <label for="contacto-nombre">Nombre:</label><br />
+            <input type="text" id="contacto-nombre" />
+          </p>
+          <p>
+            <label for="contacto-correo">Correo:</label><br />
+            <input type="text" id="contacto-correo" />
+          </p>
+          <p>
+            <label for="contacto-mensaje">Mensaje:</label><br />
+            <textarea id="contacto-mensaje" rows="4"></textarea>
+          </p>
+          <p id="mensaje-contacto" class="mensaje-error" hidden></p>
+          <p>
+            <button type="submit" class="boton-dorado">Enviar</button>
+          </p>
+        </form>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>&copy; 2026 CineVault - La bóveda del cine clásico.</p>
+      <p><small>Actividad 5 - Funcionalidad con JavaScript.</small></p>
+    </footer>
+  </div>
+
+  <!-- ============================================================
+       FICHA DE PELÍCULA: ventana modal que abre JavaScript
+       al hacer clic en cualquier póster
+  ============================================================= -->
+  <dialog id="ficha">
+    <div id="contenido-ficha"></div>
+    <button id="cerrar-ficha" class="boton-fantasma">Cerrar</button>
+  </dialog>
+
+  <!-- Notificaciones pequeñas (aparecen y desaparecen solas) -->
+  <div id="toast" hidden></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
